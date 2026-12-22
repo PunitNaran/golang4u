@@ -7,37 +7,54 @@ tags: ["Go", "Community"]
 draft: true
 ---
 
-## Vulkan on Apple hardware has a new default: KosmicKrisp
-
-For years, running Vulkan on a Mac meant routing through MoltenVK, a translation layer that has quietly carried the torch since Apple declined to implement Vulkan natively. That era is now formally closing. The Khronos Group has announced that the Vulkan Portability Initiative — and MoltenVK with it — has "done its job," with Mesa's KosmicKrisp, developed by LunarG, taking over as the go-to Vulkan implementation for modern Apple devices.
+Vulkan on Apple hardware has quietly gone through a handover. MoltenVK, the project that first made the API viable on macOS and iOS, has been formally retired by the Khronos Group — and the successor is KosmicKrisp, LunarG's fully conformant Vulkan implementation built into Mesa.
 
 ## What happened
 
-KosmicKrisp has achieved Vulkan 1.4 conformance on Apple Silicon. With that milestone reached, Khronos is deprecating the Vulkan Portability Initiative, the umbrella effort that MoltenVK was built under. The provisional Vulkan extensions created specifically to make portability layers like MoltenVK possible are also no longer needed, since KosmicKrisp is a more robust, fully conformant Vulkan implementation rather than a partial one.
+The Khronos Group announced that the Vulkan Portability Initiative, and by extension MoltenVK, has "done its job" of bringing Vulkan to Apple platforms. With KosmicKrisp now achieving Vulkan 1.4 conformance on Apple Silicon, the portability initiative is being deprecated along with it.
 
-MoltenVK is now considered deprecated. It isn't going away in a breaking way: applications already shipping against it will keep working. Khronos laid this out in a blog post detailing the endorsement of LunarG's Mesa code and the effective sunset of MoltenVK.
+MoltenVK started as a way to layer the Vulkan API on top of Apple's Metal for macOS and iOS. KosmicKrisp, spearheaded by LunarG, now serves as the go-to solution for Vulkan support on modern Apple devices. The two are not parallel options in the long term: MoltenVK is considered deprecated, though shipped applications using it will continue to work.
+
+A detail worth noting is that MoltenVK was the *only* layered Vulkan implementation that used the portability extensions. With KosmicKrisp's more robust implementation inside Mesa, those provisional extensions to the Vulkan specification are no longer needed either.
 
 ## Why it matters
 
-MoltenVK pioneered Vulkan on Apple platforms, but it was also the only layered implementation making use of those provisional portability extensions. Its deprecation means the extensions themselves are on the way out, simplifying the Vulkan specification rather than leaving a special-case branch maintained for one platform.
+- **Conformance, not approximation.** MoltenVK pioneered Vulkan on Apple systems; KosmicKrisp delivers a fully conformant Vulkan 1.4 implementation layered atop Metal.
+- **The spec stops carrying Apple-specific baggage.** The provisional portability extensions existed to make Vulkan viable on Apple hardware. With a conformant implementation in place, they can go away.
+- **One implementation, upstream.** KosmicKrisp lives in Mesa rather than as a separate compatibility layer, which consolidates the maintenance story for Vulkan on modern Macs.
+- **Clear endorsement.** The deprecation is a formal sign-off of Mesa's KosmicKrisp code by LunarG, not a community fork or an unofficial driver.
 
-The practical shift for developers is a conformant Vulkan 1.4 target on Apple Silicon instead of a compatibility layer with a partial feature surface. That matters for anything doing graphics or compute work through Vulkan on modern Macs — engines, emulators, and GPU-compute tooling — because conformance implies predictable behavior against the spec rather than best-effort mapping onto Metal.
+## Where the boundaries are
 
-## Key details
+KosmicKrisp is not a drop-in replacement for every Mac out there:
 
-- **KosmicKrisp** is built into **Mesa** and is developed by **LunarG**.
-- It has reached **Vulkan 1.4 conformance** on **Apple Silicon**.
-- It implements Vulkan **on top of Apple's Metal**, the same fundamental approach MoltenVK took.
-- The **Vulkan Portability Initiative is deprecated**, along with the provisional portability extensions in the Vulkan spec.
-- **MoltenVK is deprecated** but remains viable: existing shipped applications continue to work.
-- **MoltenVK still covers older Intel-based Macs**, which KosmicKrisp has no support intentions for, as well as older macOS versions.
-- **KosmicKrisp is macOS-only** for now; there is no iOS support, another area where MoltenVK had reach.
+- **Apple Silicon only in practice.** MoltenVK will keep working on older Intel-based Macs; KosmicKrisp has no support intentions for that hardware.
+- **macOS only.** iOS is not supported by KosmicKrisp at this point, so iOS work still depends on the older stack.
+- **Older macOS versions.** MoltenVK continues to cover systems where KosmicKrisp does not target support.
+- **No breakage for shipped apps.** Deprecation is not removal — existing applications built against MoltenVK keep functioning.
 
-## Where the gaps remain
+The current picture in short:
 
-The transition isn't a clean sweep. If you need Vulkan on an Intel Mac or on an older macOS release, MoltenVK is still the option — KosmicKrisp has no stated intention to support those configurations. Likewise, iOS developers targeting Vulkan have no KosmicKrisp path yet.
+```shell
+# Vulkan on Apple platforms — state of play
+#
+# Apple Silicon + current macOS
+#   -> KosmicKrisp (LunarG, in Mesa)   Vulkan 1.4 conformant
+#
+# Intel Macs / older macOS / iOS
+#   -> MoltenVK   deprecated, still functional
+#
+# Vulkan spec portability extensions
+#   -> only MoltenVK used them; no longer needed
+```
 
-For everyone else building on modern Apple Silicon Macs, the direction is now explicit: KosmicKrisp in Mesa is the implementation Khronos is pointing at, and MoltenVK is the legacy route.
+## What to do with this
+
+If you're targeting modern Apple Silicon Macs, KosmicKrisp is the implementation to plan around — it's what LunarG and Khronos are now pointing to, and it's where conformance work is happening. If you ship software that still touches Intel Macs, older macOS releases, or iOS, keep MoltenVK in your compatibility matrix, but treat it as legacy: it works, it just isn't going anywhere new.
+
+The formal details of the endorsement and the MoltenVK sunset are laid out on the Khronos blog, which is the authoritative source for the deprecation timeline. For a wider technical read on the Mesa side of the transition, the original report by Michael Larabel covers the announcement.
+
+The takeaway for anyone reasoning about graphics on macOS: the era of bending Vulkan to fit Apple's Metal through a bespoke extension set is over, and the era of a standard-conformant implementation in Mesa has started.
 
 Source: [Read the full article](https://www.phoronix.com/news/Vulkan-Macs-Go-KosmicKrisp)
 

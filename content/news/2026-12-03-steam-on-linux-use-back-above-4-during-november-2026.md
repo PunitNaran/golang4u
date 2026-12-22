@@ -7,48 +7,75 @@ tags: ["Go", "Community"]
 draft: true
 ---
 
-Linux's share of Steam users has spent the better part of a year stuck in the low 3% range. That plateau has finally broken — and the November 2026 Steam Hardware & Software Survey shows Linux back above 4% for the first time in a while.
+Linux gaming on Steam just cleared a threshold it hadn't held for a few months. The November 2026 Steam Survey, published by Valve on 1 December, puts Linux at **4.19%** of all Steam users — back above the 4% mark after October came in just under it, and after several months hovering around the 3% range.
 
-## What happened
+## What Happened
 
-The November 2026 Steam Survey results were published on 1 December 2026, and they put Linux at **4.19%** of all Steam users. That's a gain of 0.23 percentage points month-over-month, recovering the ground it lost in October 2026, when Linux dipped just under 4% after several months of hovering around 3%.
+The headline number is small in absolute terms, but the direction and the underlying distribution shifts are more interesting than the top-line percentage.
 
-The overall platform split for November looks like this:
+- **Linux: 4.19%** — up 0.23 percentage points month over month.
+- **Windows: 93.57%** — still the overwhelming majority.
+- **macOS: 2.25%** — essentially flat relative to Linux.
 
-- **Windows:** 93.57%
-- **Linux:** 4.19%
-- **macOS:** 2.25%
+The bigger story is inside the Linux slice. **SteamOS 64-bit jumped a massive 13.57 percentage points month-over-month to 21.66%** of all Linux OS use on Steam — enough to unseat CachyOS as the most popular Linux distribution among Steam gamers. CachyOS drops to second place with a still-healthy 16% market share among Linux gamers. Every other distribution reported in the survey came in at single-digit percentages.
 
-The headline number is the smaller story, though. The more interesting shift is happening *inside* the Linux cohort.
+## Why It Matters
 
-## SteamOS does the heavy lifting
+The Valve Steam Deck effect is now clearly visible in the numbers. A single, Valve-maintained, immutable SteamOS image overtaking enthusiast distros like CachyOS suggests that a large share of Linux Steam players are on hardware that ships with the OS already installed, rather than choosing a desktop distribution themselves.
 
-The standout figure in the Linux data is SteamOS. Valve's gaming-oriented SteamOS 64-bit jumped a massive **13.57% month-over-month**, and now accounts for **21.66% of all Linux OS use** on Steam — more than one in five Linux Steam users.
+That has knock-on implications for anyone writing tooling, launchers, anti-cheat, or game packaging aimed at Linux: "Linux" is no longer a monolithic target. The dominant environment is a fixed, immutable base with a known runtime, which is a different support story from a fleet of user-maintained Arch, Fedora, or Debian systems.
 
-That single change is enough to unseat CachyOS as the most popular Linux distribution among Steam users. CachyOS drops to second place, though it still holds a very healthy **16%** of Linux gamers. Every other distribution reported in the survey landed in the single-digit range, which makes the SteamOS/CachyOS two-horse race the clearest picture the Linux side of the survey has offered in some time.
+The CPU data also tells a story about consolidation. Among Linux Steam users, **AMD CPUs sit at 66.13% and Intel at 32.59%** — together 98.7%. Both pulled back in November. The remaining ~1.3% is presumably ARM SoCs and similar hardware, such as the Qualcomm-powered Steam Frame.
 
-## CPU share, and a hint at ARM
+## Checking The Math
 
-The processor breakdown among Linux Steam users also moved, with both major x86 vendors pulling back in November:
+One useful habit with survey data: verify the percentages actually close. A quick Go program can confirm the platform split sums to 100 and compute the month-over-month delta from the reported figure:
 
-- **AMD:** 66.13%
-- **Intel:** 32.59%
+```go
+package main
 
-Together that's 98.72% — roughly 98.7% of Linux users. The remaining ~1.3% isn't accounted for by the two big names, which is presumably where ARM-based systems live, including handhelds and similar devices such as the Qualcomm-powered Steam Frame. It's a small slice, but it's the kind of remainder that tends to grow as ARM gaming hardware shows up on people's desks and laps.
+import (
+	"fmt"
+	"math"
+)
 
-## Why it matters
+func main() {
+	// November 2026 Steam Survey figures.
+	osShare := map[string]float64{
+		"Windows": 93.57,
+		"Linux":   4.19,
+		"macOS":   2.25,
+	}
 
-A 0.23% monthly swing sounds trivial, but the Linux share of Steam has been flat for long enough that clearing 4% again is a genuine marker. Two things make November's data worth a closer look:
+	total := 0.0
+	for name, share := range osShare {
+		total += share
+	}
+	fmt.Printf("sum of OS shares: %.2f%%\n", total)
 
-- **The direction is up.** After months around 3% and an October stumble below 4%, the survey has Linux moving back the right way.
-- **The growth is concentrated.** A 13.57% jump in SteamOS usage isn't a broad-based shift across dozens of distributions — it's one platform pulling ahead decisively and reshuffling the ranking at the top.
-- **The distro landscape is consolidating.** With SteamOS and CachyOS at roughly 21.7% and 16% and everything else in single digits, the Linux Steam user base is effectively split between Valve's own stack and the enthusiast-oriented Arch-derived CachyOS.
+	// Reported Linux month-over-month gain.
+	const linuxNov, momDelta = 4.19, 0.23
+	linuxOct := linuxNov - momDelta
+	fmt.Printf("Linux October 2026 (derived): %.2f%%\n", linuxOct)
 
-For anyone tracking Linux desktop or handheld adoption through Steam's own numbers, the ARM remainder is the piece to watch next. If ARM devices keep showing up in the survey, that 1.3% becomes a more meaningful signal than its size suggests.
+	// CPU split among Linux users.
+	const amd, intel = 66.13, 32.59
+	fmt.Printf("x86 coverage: %.2f%% (remainder: %.2f%%)\n",
+		amd+intel, math.Max(0, 100-(amd+intel)))
+}
+```
 
-## Where to look
+Run it and the OS shares total 100.01% (rounding), October Linux works out to 3.96% — consistent with "just under 4%" — and the x86 pair covers 98.72%, leaving the 1.3% gap the report attributes to ARM-based hardware.
 
-The full November 2026 results — including the complete distribution and hardware breakdowns — are available on SteamPowered.com. The Phoronix write-up on the November survey has already drawn 33 comments, if you want to compare notes on the numbers.
+## Key Details
+
+- Linux share returned above 4% at **4.19%**, a **+0.23** point month-over-month gain.
+- **SteamOS 64-bit is now 21.66%** of Linux Steam usage, up 13.57 points — the new #1 Linux distribution.
+- **CachyOS is second at 16%**; all other listed distributions are single-digit.
+- **AMD 66.13% / Intel 32.59%** among Linux users; both declined this month.
+- Full results are available on SteamPowered.com.
+
+The report was written by Michael Larabel for Phoronix and has drawn 33 comments so far.
 
 Source: [Read the full article](https://www.phoronix.com/news/Steam-Survey-November-2026)
 

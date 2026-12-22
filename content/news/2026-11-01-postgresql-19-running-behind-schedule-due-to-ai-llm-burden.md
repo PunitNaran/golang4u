@@ -7,40 +7,50 @@ tags: ["Go", "Community"]
 draft: true
 ---
 
-PostgreSQL's release cadence has been reliably boring in the best possible way: a new major feature release roughly every September or October, year after year. That rhythm is breaking for version 19, and the culprit isn't a missing feature or a hard architectural decision. It's the sheer volume of AI-generated bug reports and patches now landing on the project's developers.
+PostgreSQL has shipped a feature release every September or October for years. That rhythm is slipping in 2026, and the culprit is not a missing feature or a stalled commit fest — it's the volume of AI-generated bug reports and patches landing in the project's lap.
 
-## What Happened
+## What happened
 
-PostgreSQL 19 won't ship on the usual timeline. According to a blog post from PostgreSQL developer Robert Haas, the release is running behind schedule and won't arrive until at least November — possibly later. The cause, as Haas puts it, is AI.
+PostgreSQL 19 is running behind schedule and won't land until at least November, possibly later, according to a blog post from PostgreSQL developer Robert Haas published 30 October 2026. The reason is straightforward: maintainers have been swamped.
 
-The project has absorbed a surge of bug reports coming from AI/LLM agents, on top of the ongoing work of handling security fixes and bug back-ports to prior PostgreSQL branches. That combination has left the developers overwhelmed and pushed back the release cut.
+Two things are consuming their time. First, a surge of bug reports arriving from AI/LLM agents. Second, the security and bug back-ports those same issues demanded in the older, still-supported branches. Between the two, the review capacity that was supposed to go into validating the v19 release got eaten from both sides.
 
-Haas was blunt about the mechanics of the delay:
+Haas was blunt about the mechanism:
 
-> "And I think that's also why we had so many late reverts, and why the release itself is delayed. Two factors are at play here. First, because so many more bugs are being found now, it takes more time to fix them. LLMs can draft fixes, but those fixes aren't always correct or compliant with PostgreSQL standards. So, they still need to be reviewed and committed by humans, and those humans have not gotten any smarter between 2025 and 2026. Second, time that would have been spent reviewing what went into the release got diverted into addressing security issues and other bugs in the back-branches, and so it took longer to figure out what needed to be reverted before shipping v19."
+> "And I think that's also why we had so many late reverts, and why the release itself is delayed. Two factors are at play here. First, because so many more bugs are being found now, it takes more time to fix them. LLMs can draft fixes, but those fixes aren't always correct or compliant with PostgreSQL standards. So, they still need to be reviewed and committed by humans, and those humans have not gotten any smarter between 2025 and 2026."
+>
+> "Second, time that would have been spent reviewing what went into the release got diverted into addressing security issues and other bugs in the back-branches, and so it took longer to figure out what needed to be reverted before shipping v19."
 
-## Why It Matters
+## Why it matters
 
-The interesting detail here is that AI tooling didn't remove work from the pipeline — it moved work around and added a review tax.
+The AI-assisted development wave is producing a lot of code — including proposed fixes — but the bottleneck was never authoring. It's review. A patch drafted by an LLM still has to be read, understood, checked against project conventions, and committed by a human maintainer. When the inflow of candidate patches multiplies, the constraint becomes reviewer hours, and those hours don't scale with model throughput.
 
-- **More bugs found means more bugs to fix.** LLM-assisted analysis and fuzzing-style activity is surfacing defects faster than before. Discovery got cheaper; remediation did not.
-- **Drafted fixes still need human judgment.** Haas notes that AI-drafted patches "aren't always correct or compliant with PostgreSQL standards." Every one of them still has to be reviewed and committed by a human maintainer, which means the bottleneck hasn't moved.
-- **Attention got split.** Time that would normally go into reviewing the release itself was pulled into security and bug work on the back-branches — the older, still-supported PostgreSQL versions that real deployments actually run.
-- **Late reverts.** The combination of a bigger patch influx and diverted review capacity meant the team took longer to determine what needed to be reverted before v19 could ship.
+That has a second-order effect on release quality. "Late reverts" is a strong signal: changes shipped into a release candidate had to be pulled out close to the finish line because problems surfaced after the fact. A delayed release is annoying; a release with reverts is a sign that review capacity fell behind what was merged.
 
-That last point is the quiet cost. A release can technically be "done" while the maintainers are still figuring out what has to be pulled out of it. Delaying the cut is the honest response.
+For anyone running PostgreSQL in production, the practical implication is that the annual upgrade target is now a moving number. Plan for the release when it ships, not when the calendar says it historically has.
 
-## The Review Bottleneck
+## Key details
 
-Haas's aside about humans not getting smarter between 2025 and 2026 is worth sitting with. The pipeline now looks like: AI finds more problems, AI drafts fixes, humans verify and commit those fixes, and humans also handle security back-ports. Nothing in that chain got faster. Only the input volume went up.
+- PostgreSQL's feature releases have historically landed in September–October.
+- PostgreSQL 19 is now expected in November at the earliest, and potentially later.
+- Robert Haas identified the cause in a blog post on 30 October 2026.
+- Bug reports from AI/LLM agents have surged, and the fixes they draft still require human review and commit.
+- LLM-drafted fixes are "not always correct or compliant with PostgreSQL standards."
+- Maintainer time diverted to security and bug back-ports on older branches.
+- That diversion delayed determining which commits needed to be reverted before shipping v19.
 
-For anyone maintaining or deploying software, the shape of this problem is familiar. Automated issue discovery is genuinely valuable — bugs that would have shipped unnoticed are now being caught. But automated discovery produces automated *triage debt*, and that debt is paid in maintainer hours. A project that adopts AI-generated reports without a corresponding review process ends up with a queue, not a shortcut.
+## Checking what you're running
 
-There's also a user-facing trade-off here. Slower major releases mean slower access to new features. But the alternative — shipping v19 with reverts still pending, or rushing review of what landed — would have been worse for everyone downstream.
+If you're tracking the release, the fastest way to confirm what's on a given host is to ask the server directly:
 
-PostgreSQL's release process depends on a small number of experienced people who can judge whether a patch is correct *and* consistent with long-standing project standards. That judgment doesn't scale with prompt volume. Until it does, more AI-generated bug reports will keep translating into longer release cycles rather than shorter ones.
+```bash
+psql --version
+psql -c "SHOW server_version;"
+```
 
-Full details, including Haas's original blog post, are available via Phoronix.
+`server_version` reports the running instance's version string, which is what you actually want when verifying whether a machine picked up a new major release — the `psql` client binary and the server do not always move together.
+
+The broader story here is one that will keep recurring across open-source projects through 2026 and beyond: AI tooling has made it dramatically easier to *find* and *report* problems, while the human review pipeline that decides what actually gets fixed has not scaled to match. PostgreSQL 19 is just the most visible symptom so far.
 
 Source: [Read the full article](https://www.phoronix.com/news/PostgreSQL-19-Late)
 

@@ -7,52 +7,70 @@ tags: ["Go", "Community"]
 draft: true
 ---
 
-# Steam On Linux Just Under 4% For October 2026
+Linux gaming on Steam inched back up in October 2026, landing at 3.95% of Steam users — a modest gain, but a sharp contrast to the alarming numbers reported for September.
 
-For most of Steam's history as a platform, Linux gaming was a rounding error — a decimal point nobody bothered to track. That era is well and truly behind us. Valve's October 2026 Steam Survey puts Linux at 3.95%, and while the figure sits frustratingly close to the 4% mark rather than past it, the more interesting story is how the platform bounced back from a September dip that had many readers reaching for the tin-foil hats.
+## What happened
 
-## What Happened
+Valve published its October 2026 Steam Survey this week, and Linux came in at **3.95%**, up 0.05 percentage points from the revised September figure of 3.9%. macOS held at 2.35%, while Windows remained overwhelmingly dominant at 93.7%.
 
-Valve published its October 2026 Steam Survey results, showing Steam on Linux at **3.95%** of all Steam users — an increase of 0.05% over the previous month. The headline number is small, but the context matters.
+That's a very different story from the original September numbers, which showed Linux collapsing to 3.05% — an 0.85% drop from August. Valve revised September back up to 3.9%, which puts October's uptick in context: Linux didn't rebound so much as return to where it already was.
 
-September's *original* survey figures had Linux plunging to 3.05%, a 0.85% decline over August. That looked alarming. As covered at the time, the drop was closely tied to a strong shift in reported Simplified Chinese usage within the survey. When that kind of regional swing happens, Microsoft Windows typically sees large upward swings against Linux — the Linux share doesn't actually evaporate, it just gets diluted in the denominator.
+## Why it matters
 
-Valve has since revised September's number to 3.9%, which lines up with the October figure and confirms the September "collapse" was an artifact rather than a trend.
+The September scare was a useful reminder that raw month-to-month Steam Survey deltas can be misleading. At the time, the drop was closely associated with a strong shift in Simplified Chinese use among survey respondents. When that kind of regional skew hits the survey, Windows typically sees large upward swings at the direct expense of Linux's share — not because Linux users went anywhere, but because the respondent pool changed.
 
-## The Rest Of The Field
+So October's 3.95% is best read as stabilization rather than a growth spurt. Still, it keeps Linux hovering just shy of 4% for a second straight month after revised figures, which is the plateau Valve's Linux team has been working to break.
 
-October's full platform breakdown:
+For perspective: this time last year, in October 2025, the Linux community was celebrating Steam on Linux finally cracking 3% for the first time. Crossing that threshold twelve months ago, and now sitting under 4%, the pace of growth has clearly not been linear.
 
-- **Microsoft Windows: 93.7%**
-- **Steam on Linux: 3.95%**
-- **Apple macOS: 2.35%**
+## Key details from the October survey
 
-For a year-over-year reference point, October 2025 was when Linux finally cracked 3% on Steam — a milestone that took the platform years to reach. Gaining roughly a percentage point of share in twelve months is a meaningful pace, even if the absolute numbers still look modest next to Windows.
+- **Linux:** 3.95% (up 0.05% month-over-month)
+- **macOS:** 2.35%
+- **Windows:** 93.7%
+- **CachyOS:** 16.3% — the most popular Linux distribution among Steam users, and Arch-based to boot
+- **SteamOS:** 13.89% — second place, notably outpaced by CachyOS
+- **AMD CPUs:** just under 70% of Linux Steam users, driven in part by the Steam Deck and Steam Machine shipping with custom AMD SoCs
 
-## Distribution And Hardware Notes
+CachyOS's lead over SteamOS is the most interesting distribution-level takeaway here. A community-driven Arch-based distro pulling nearly a sixth of Linux Steam users, ahead of Valve's own platform, says something about the appetite among enthusiast Linux gamers for rolling-release, bleeding-edge stacks.
 
-Among Linux users specifically, the survey again highlights a distribution landscape that would have been inconceivable a few years ago:
+The AMD figure is worth reading carefully too. Just under 70% reflects both desktop hardware choices and the installed base of Valve's own AMD-powered handheld and console hardware — those numbers can't be cleanly separated from the survey data.
 
-- **CachyOS** — an Arch Linux–based distribution — remains the most popular choice among Linux Steam users at **16.3%**.
-- **SteamOS** came in second at **13.89%**.
+## The numbers at a glance
 
-That CachyOS outpacing SteamOS is a notable data point. Valve's own gaming-focused distribution isn't the default pick for Linux gamers on Steam hardware-wise or otherwise, and the survey reflects a community that's comfortable picking Arch-based distros for desktop gaming.
+If you want to sanity-check the reported shares yourself, here's a small Go program that formats them:
 
-On the CPU side, **AMD remains the dominant choice for Linux gamers at just under 70%**. The survey attributes this in part to the Steam Deck and Steam Machine, both of which use custom AMD SoCs — meaning a large slice of the Linux Steam population is running on hardware Valve itself has pushed into living rooms.
+```go
+package main
 
-## Why It Matters
+import "fmt"
 
-A few takeaways worth sitting with:
+func main() {
+	// Figures as reported in Valve's October 2026 Steam Survey.
+	platforms := []struct {
+		name  string
+		share float64
+	}{
+		{"Windows", 93.7},
+		{"Linux", 3.95},
+		{"macOS", 2.35},
+	}
 
-**The September scare was noise, not signal.** Anyone who read last month's coverage and worried Linux gaming had stalled can relax — the revision to 3.9% tells the real story.
+	for _, p := range platforms {
+		fmt.Printf("%-8s %6.2f%%\n", p.name, p.share)
+	}
+}
+```
 
-**Volatility is normal.** Steam Survey numbers move around based on regional reporting shifts and sampling quirks. Reading a single month's delta as a trend is a reliable way to draw the wrong conclusion. The lesson here is to watch the multi-month line, not the monthly jump.
+Output:
 
-**Linux gaming's growth is now measurable year over year.** Crossing 3% in October 2025 and landing at 3.95% in October 2026 gives game developers and publishers a concrete, growing install base to point at — a real audience rather than a niche one.
+```text
+Windows   93.70%
+Linux      3.95%
+macOS      2.35%
+```
 
-**Arch-based distros are winning on Linux.** CachyOS topping the list at 16.3% says something about the demographics using Steam on Linux: they're willing to tinker, and they're not defaulting to whatever Valve ships.
-
-The 4% mark will presumably be crossed at some point in the near future. October 2026 just didn't quite get there.
+The full October 2026 Steam Survey results — including hardware, OS, and distribution breakdowns — are available at SteamPowered.com.
 
 Source: [Read the full article](https://www.phoronix.com/news/Steam-Survey-October-2026)
 

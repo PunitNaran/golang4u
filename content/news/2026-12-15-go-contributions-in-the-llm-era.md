@@ -7,40 +7,44 @@ tags: ["Go", "Community"]
 draft: true
 ---
 
-Generative AI has erased the cost of producing plausible code. For the Go project, that has turned into a measurable load on maintainers: change lists have more than doubled year over year, while the share of "casual" contributions that actually land has fallen to 30%.
+Go's contribution pipeline is absorbing more code than ever — and landing less of it. The Go team put numbers to that gap in a December 2026 post, "Go Contributions in the LLM Era," and the picture it describes is one of volume rising while understanding of that volume falls behind.
 
 ## What happened
 
-On 14 December 2026, the Go team published guidance on contributions in the LLM era. The post opens with a blunt assessment: sometime in early 2026, publicly available generative AI systems became substantially better at producing working code, and throughout the year reasoning-capable LLMs and agentic harnesses have reached a level where they analyze, debug, and generate code comparable to experts in the field.
+By early 2026, publicly available generative AI systems became substantially better at producing working code, and they kept improving through the year. Today, the team notes, LLMs with reasoning capabilities and sophisticated agentic harnesses can analyze, debug, and generate code at the level of experts in the field — a powerful tool in the hands of responsible, experienced developers, and a source of considerable toil everywhere else.
 
-That capability cut both ways. The Go project is facing the same imbalance hitting open source broadly — a flood of contributions against a maintainer pool responsible for architectural consistency and long-term upkeep.
+The Go project is no exception:
 
-The numbers the team cited:
+- Total CLs (Change Lists, Go's equivalent of pull requests) to the project have **more than doubled** over the past three months compared to the same period last year — and the rate is accelerating.
+- **"Casual" contributions have tripled**, while the rate at which they successfully land has **halved to just 30%**.
+- Maintainers now carry a heavier workload reconciling incoming changes with the consistency of architecture and vision the project has to preserve over the long term.
 
-- **Total CLs (Change Lists, Go's equivalent of pull requests) have more than doubled** over the past three months compared with the same period last year, and the rate is accelerating.
-- **"Casual" contributions have tripled.**
-- **The rate at which casual contributions successfully land has halved**, now sitting at just **30%**.
-
-The team's framing: LLMs have removed the barrier to entry. Anyone with an interest and an internet connection can now produce a plausible contribution without any background in, or understanding of, the project they're contributing to. When contributing is cheap, the value of a contribution shifts away from *what* the change is — anybody can summon that — toward *why* it's worthwhile. Judgment becomes the scarce resource.
+The root cause is simple: LLMs removed the barrier to entry. Anyone with an interest and an internet connection can now produce a plausible-looking contribution to a project they have no background in and no understanding of.
 
 ## Why it matters
 
-Not all software carries the same quality bar, and the post draws an explicit line.
+The post's central claim is that the value of a contribution has shifted. When producing code was expensive, the question was *what* — was the change useful, correct, well-written? Now that anyone can summon an LLM, the *what* is cheap. The question that carries weight is *why*: is this contribution worth maintaining at all? Judgment has become the scarce resource, not syntax.
 
-For throwaway apps, prototypes, generated webpages, and games, "vibe-coding" works. Black-box testing is often enough to decide whether the result is good enough. An occasional bug is tolerable because it's visible, or because it won't cascade into a dependency stack or physical machinery. Safety risk is negligible, and velocity outweighs long-term maintainability.
+That distinction matters most for the kind of software Go is used to build. Vibe-coding has a legitimate place: prototypes, quick apps, elaborate webpages, games — software where black-box testing tells you whether it "works" well enough, where an occasional bug is cheap to notice and won't cascade through a dependency stack or physical machinery, and where velocity outweighs long-term maintainability.
 
-Foundational software is different. The Go toolchain and standard library sit underneath security systems, banking, healthcare, industrial control — and by extension the operating systems, libraries, compilers, and databases those depend on. Bugs there can pose real safety risks, so they must be prevented as far as possible. Black-box testing doesn't cut it. Long-term maintainability requires deliberate design choices. Velocity isn't the priority.
+Security, banking, healthcare, and industrial control systems sit on the other side of that line — and so does the foundational software beneath them: operating systems, libraries, compilers, and databases. Bugs there can pose major safety risks. Black-box testing isn't sufficient, maintainability requires deliberate design choices, and velocity isn't the priority. Because Go may be used to create that software, the Go project holds itself to the same standard, which includes human review.
 
-Because Go may be used to build that class of software, the project holds itself to the same standard — and that includes **human review**.
+The risk isn't hypothetical degradation in a single file. Simplicity, legibility, and long-term maintainability are core values of Go and its codebase; LLMs don't have the judgment to uphold or balance them on their own, and once they begin eroding across a codebase that size, the slide is nearly impossible to reverse.
 
-The case for keeping humans in the loop:
+## What this looks like in practice
 
-- **Simplicity, legibility, and long-term maintainability are core Go values.** LLMs don't have the judgment to uphold or balance those qualities on their own.
-- **Erosion is effectively irreversible.** Once those qualities slip across a large codebase, reversing the slide is nearly impossible.
-- **Humans and LLMs have different failure modes.** The goal isn't to swap one for the other; it's to combine human understanding and judgment with LLM code-generation and analytical power to hold a higher standard.
-- **Writing and reviewing code produces insight beyond the artifact.** Understanding a system informs how to reorganize code, how to simplify a whole system, and where an API needs to change. Without that understanding, engineers lose valuable experience — and junior engineers lose the path to building it.
+The baseline checks are cheap, so run them — but treat them as a floor, not a credential:
 
-The practical takeaway for contributors: a CL that explains *why* the change matters, and that shows the author actually understands the code it touches, stands out immediately in a queue where three times as many submissions are landing at a 30% success rate.
+```bash
+# Necessary, not sufficient: passing these doesn't mean you understand the change.
+gofmt -l .
+go vet ./...
+go test ./...
+```
+
+If a reviewer asks why the change exists, what alternative you considered, or how it affects an API's future, "the model suggested it" is not an answer. The team is explicit that the goal isn't to trade human failure modes for LLM failure modes, but to combine human understanding and judgment with the code-generation and analytical power of LLMs — holding the project to a higher standard, not a lower one.
+
+There's also a cost to skipping the thinking. Writing code, and reviewing it, produces insight that outlasts the artifact: it informs how the code should be organized, how a system can be simplified, and where an API genuinely needs to change. Without that understanding, engineers lose valuable experience — and junior engineers never gain it in the first place.
 
 Source: [Read the full article](https://go.dev/blog/llm-era)
 

@@ -7,37 +7,45 @@ tags: ["Go", "Community"]
 draft: true
 ---
 
-Plasma 6.8 landed barely a week ago, and KDE is already moving on to the next batch of features. The headline for this week: KWin's implementation of Wayland's Picture-in-Picture protocol has been declared stable and is enabled by default in Plasma 6.9.
+## KDE Plasma 6.9 Stabilizes KWin's Wayland Picture-In-Picture Support
 
-## What happened
+Picture-in-picture on Wayland has been one of those long-standing gaps in the Linux desktop story — a feature users expect from browsers and media players that desktop compositors simply couldn't honor. KDE Plasma 6.9 closes that gap at the compositor level, with KWin's implementation of the Wayland picture-in-picture protocol now declared stable and enabled by default.
 
-Michael Larabel reports on Phoronix that with KDE Plasma 6.8 shipping just more than a week before 23 October 2026, KDE developers have swung straight into feature work for Plasma 6.9. The standout item is compositor-side Picture-in-Picture: KWin's support for the Wayland PIP protocol is no longer treated as a work-in-progress and is on by default for Plasma 6.9 users.
+### What happened
 
-That means web browsers and any other application that implements the Wayland picture-in-picture protocol get a working out-of-the-box experience on Plasma 6.9 — pop a video out of its host window, keep it floating while you work in something else, no opt-in required.
+Plasma 6.8 shipped just over a week ago, and KDE developers have already shifted into feature work for Plasma 6.9. The headline for this week: KWin's support for Wayland's Picture-In-Picture (PIP) protocol has been marked stable and is switched on by default in Plasma 6.9.
 
-## Why it matters
+That means the compositor support no longer requires anything special to activate. Web browsers and other applications that speak the Wayland picture-in-picture protocol get an out-of-the-box floating-video experience on Plasma 6.9, rather than content being confined to its originating window.
 
-Picture-in-Picture on Wayland has always been a two-sided story. An application can ask for it, but the behavior ultimately depends on the compositor implementing the protocol correctly and consistently. Stabilizing that support inside KWin — KDE's compositor — settles the piece that most Wayland desktop users actually run into.
+### Why it matters
 
-A few practical takeaways:
+Picture-in-picture is a compositor job, not just an application job. An app can request that a surface be detached and floated, but it's the compositor that has to actually implement the protocol and keep the floating surface managed correctly alongside the rest of the desktop. With the protocol stabilized in KWin, the work shifts back to client applications: browsers and media players that already expose PiP on Wayland can now rely on a mainstream desktop environment handling it properly.
 
-- **It's protocol support, not a KDE extension.** Because this is KWin's side of the Wayland picture-in-picture protocol, anything that speaks the protocol benefits, not just one specific browser.
-- **No configuration step.** Stable plus enabled by default is the difference between a feature you have to hunt for and one that just works after an upgrade.
-- **Browsers are the first payoff.** Larabel calls out web browsers specifically as the users who can now enjoy the experience out of the box.
+It's also a meaningful signal about where Wayland desktop work is heading. Plasma 6.8 and 6.9 aren't just bug-fix cycles — the feature list is filling in the pieces of the Wayland experience that had previously been desktop-environment-specific.
 
-## Key details
+### Key details
 
-- **Plasma 6.9:** KWin's Wayland Picture-in-Picture support declared stable and enabled by default.
-- **Timing:** Plasma 6.8 shipped "just more than one week ago," which puts the feature work for 6.9 into sharp relief — KDE is already layering new features on top of a freshly released stable branch.
-- **Plasma Browser Integration** now supports the Brave web browser, extending the integration beyond its previous set of browsers.
-- **Plasma 6.8.2** is in the works as a point release, bringing fixes for issues with multi-monitor setups and a variety of other regressions. If you're running 6.8 and hitting display or regression problems, that's the release to watch.
-- **Where the details live:** the ongoing "This Week in Plasma" series is where KDE posts the fuller rundown of these changes.
+- **KWin + Wayland PiP protocol:** stable in Plasma 6.9 and enabled by default — no opt-in required.
+- **Beneficiaries:** web browsers and any other application using the Wayland picture-in-picture support.
+- **Cadence:** Plasma 6.8 landed just over a week before this announcement, with Plasma 6.9 feature work ramping up immediately after.
+- **Plasma Browser Integration:** now supports the Brave web browser.
+- **Plasma 6.8.2:** the upcoming point release carries fixes for issues with multi-monitor setups plus a variety of other regressions.
+- **Where to follow:** the latest KDE Plasma developments are detailed in *This Week in Plasma*, the series by the Plasma team that Michael Larabel covered for this report (published 23 October 2026).
 
-## What the announcement doesn't cover
+### Checking your session type
 
-The source is a short weekly roundup, so a few things are left open: no specific Plasma 6.9 release date, no details on which protocol features or compositor behaviors changed during stabilization, and no version requirements spelled out for Brave support in Plasma Browser Integration. Nor is a shipping date given for 6.8.2. If you need those specifics, "This Week in Plasma" is the authoritative place to check rather than the summary.
+Picture-in-picture support here is specifically a Wayland protocol feature, so it's worth confirming which session you're running before you expect floating video to behave:
 
-For anyone tracking where Wayland desktop Linux is heading, this is a small but meaningful checkpoint: a protocol that has been in development for a while is now stable and on by default in a mainstream compositor, one week after the previous stable release shipped. That pace — 6.8 out, 6.9 feature work underway immediately — is how KDE has been operating, and it puts the picture-in-picture capability in front of users well before most people would expect it.
+```shell
+# Check whether the current session is Wayland or X11
+echo "$XDG_SESSION_TYPE"
+```
+
+If that prints `wayland`, you're in the session where KWin's stabilized PiP protocol applies. If it prints `x11`, you're on the X11 session, which is outside the scope of this change.
+
+### What's next
+
+With PiP out of the way as a compositor concern, the near-term Plasma work is split between continuing feature development for 6.9 and cleaning up 6.8. The 6.8.2 point release addresses multi-monitor problems and assorted regressions, which is the usual trade-off: new compositor features land, and the maintenance branch catches the fallout. Users running multi-monitor rigs on 6.8 should keep an eye on 6.8.2 rather than carrying known regressions forward.
 
 Source: [Read the full article](https://www.phoronix.com/news/KDE-Plasma-6.9-Wayland-PiP)
 

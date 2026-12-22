@@ -7,35 +7,54 @@ tags: ["Go", "Community"]
 draft: true
 ---
 
-Linux 7.4 is now in its sixth release candidate, and despite the calendar pointing at late December, the patch stream hasn't slowed. Linus Torvalds has put out Linux 7.4-rc6, and the release is still carrying a large volume of fixes — many of them developed or assisted by AI tooling.
+## Linux 7.4-rc6 Is Here — And It's Still Big
 
-## What happened
+The Linux 7.4 release cycle is supposed to be winding down. Instead, patch traffic is still running hot, and the sixth release candidate reflects it. Linux 7.4-rc6 landed on 6 December 2026, carrying a wide assortment of bug and regression fixes — many of them developed or assisted by AI.
 
-Torvalds announced 7.4-rc6 on December 6, 2026. The candidate is smaller than 7.4-rc5, though he was quick to point out that "starting to shrink" still leaves it well above historical norms for this stage of the cycle: "this is not a small rc6 release by any means."
+### What Happened
 
-The bulk of the changes are bug and regression fixes rather than new features. This week's batch included a wide assortment of minor graphics and display driver fixes, a variety of NVMe fixes and quirks, and miscellaneous corrections scattered across the tree.
+Linus Torvalds posted the 7.4-rc6 announcement with a mix of progress and mild exasperation. The release candidates are "slowly — oh so slowly — starting to shrink," he wrote, but that's small comfort: "this is not a small rc6 release by any means." The kernel is still targeting a stable release before the end of December, roughly two weeks from the rc6 drop, though that could slip to three weeks if an extra release candidate turns out to be needed.
 
-According to Torvalds' own read of the release, drivers, networking, and selftest updates dominate 7.4-rc6, with fixes also landing in core VFS, several filesystems (SMB, BTRFS, XFS), and architecture code for x86, arm64, and parisc. His verdict on content: "nothing looks particularly odd... lots of mostly fairly small fixes, spread all over." The concern isn't what's in it — it's how much there is. "It's large, as everything in 7.4 has been."
+Torvalds' review of the diff was largely positive on content and negative on volume:
 
-## Why it matters
+> "Drivers, networking and selftest updates dominate, but there are various fixes all over: core vfs, some filesystems (smb, btrfs, xfs), some architecture work (x86, arm64, parisc). Lots of mostly fairly small fixes, spread all over. So it's large, as everything in 7.4 has been, but nothing looks off apart from the sheer size of it. And it *is* smaller than rc5 was, which is admittedly not saying a whole lot."
 
-The AI-assisted development angle is the notable thread here. Fixes authored or helped along by LLMs are now a visible and recurring part of release candidate traffic, and they contribute to the sheer volume maintainers have to review and ship each cycle. More patches flowing through the tree means more scrutiny per release, even when the individual changes are small.
+### Why It Matters
 
-The second point of interest is timing. Linux 7.4 is targeting a stable release before the end of December. If everything goes normally, that lands about two weeks after rc6; it could slip to three weeks if another release candidate turns out to be necessary.
+rc6 is the last major checkpoint before the 7.4 stable tag. Everything in it is regression-hunting territory: fixes here are meant to harden what's already merged rather than introduce anything new. The fact that AI-assisted work is showing up across so many subsystems is a signal worth watching — the volume of small, widely scattered patches is exactly the kind of workload where automated assistance has become practical.
 
-## Holiday mode and the next merge window
+For anyone tracking the kernel's direction, 7.4 is also the version whose merge window comes next, and Torvalds has already set expectations for how that will go.
 
-Torvalds used the announcement to set expectations for the 7.5 merge window, which he described as "a very leisurely one." He plans to be less active during the holidays — family around, other things to do — but was firm that this doesn't make pull requests any less due:
+### Key Details
 
-- Merge window pull requests are expected before the merge window starts, a rule he notes has been in place for over two decades.
-- He doesn't want maintainers sending pull requests during the holiday season at all.
-- "Line everything up *before* xmas. Send me your pull request for 7.5, and then just close up shop."
-- If work isn't ready, it isn't — and that's fine. "Don't think things are so critical that they have to happen for 7.5 if you can't get it done before xmas. There's a whole new year coming up."
-- The goal: get everything staged early so other maintainers can also head into "holiday food coma hibernation mode."
+- **Still a large rc.** Smaller than rc5, but "way above the historical sizes."
+- **Fix-heavy, feature-light.** Bug and regression fixes dominate this cycle's late stage.
+- **AI-assisted patches are common.** Many of the week's fixes were developed or assisted by AI.
+- **Graphics and display drivers** picked up many minor fixes.
+- **NVMe** saw a variety of fixes and quirks.
+- **Subsystems touched** include core VFS, SMB, Btrfs, XFS, x86, arm64, and parisc, plus drivers, networking, and selftests.
+- **Timing:** stable 7.4 expected two weeks from the rc6 announcement, or three weeks if an rc7 is warranted.
 
-## What's next
+### The Merge Window Warning
 
-Two more weeks of stabilization, then 7.4 — unless rc7 becomes necessary. For anyone tracking the kernel's direction, the 7.4 features overview is the place to look at what's actually new in this cycle rather than what's being patched.
+Torvalds used the announcement to lay down a rule for the holidays: don't send late pull requests. The next merge window will be "a very leisurely one" on his end — family around, other things to do — but that's no excuse for delayed submissions.
+
+His ask is blunt: line everything up *before* Christmas. If a change isn't ready, it doesn't ship in 7.5; there's a whole new year coming with releases that don't have holidays attached.
+
+```bash
+# Check what kernel your Go binaries are actually running on
+uname -r
+
+# Compare against the 7.4 series you're targeting
+cat /proc/version
+
+# Full kernel config, useful when a syscall or driver quirk bites
+zcat /proc/config.gz
+```
+
+### What's Next
+
+Linux 7.4 stable is the year-end target. Two weeks from the rc6 announcement puts it right around Christmas — a holiday gift for Linux fans, assuming the candidate stream cooperates. If it doesn't, expect an rc7 and a slip to three weeks out.
 
 Source: [Read the full article](https://www.phoronix.com/news/Linux-7.4-rc6)
 

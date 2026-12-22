@@ -7,45 +7,48 @@ tags: ["Go", "Community"]
 draft: true
 ---
 
-AI-assisted bug hunting has quietly crossed the line from novelty to funded infrastructure — and now it's showing up in the project budgets that keep major open-source operating systems secure.
+FreeBSD is putting money where the bug reports are coming from. The FreeBSD Foundation has announced more than $450k USD in additional funding dedicated to using AI to discover and prevent security vulnerabilities in the operating system — a notable shift from human-only auditing to AI-assisted discovery, with two separate funders splitting the work between finding problems before they ship and handling them after they're reported.
 
 ## What happened
 
-The FreeBSD Foundation announced it is receiving more than $450,000 USD in additional funding to expand its use of AI for discovering and preventing security vulnerabilities in FreeBSD. The money comes from two sources: the **Alpha-Omega Project** and the **Sovereign Tech Agency**, which together are contributing the $450,000+ over the next several months.
+The funding comes from the Alpha-Omega Project and the Sovereign Tech Agency, contributing a combined $450,000+ over the next several months. The work has two distinct tracks:
 
-The work splits into two complementary directions:
+- **Sovereign Tech Agency (proactive):** Addressing future vulnerabilities through tooling and automation. This includes developing, evaluating, documenting, and sharing AI-assisted vulnerability discovery methods and developer tooling. That investment is scheduled to conclude in March 2027.
+- **Alpha-Omega (reactive):** Responding to new vulnerability reports — operational vulnerability response, triage, and remediation.
 
-- **Finding problems already in the codebase** — using AI to assist vulnerability discovery in existing FreeBSD code.
-- **Preventing problems before they land** — leveraging AI in developer tooling so future code changes are less likely to introduce vulnerabilities.
+After the Sovereign Tech Agency work wraps in March 2027, the project returns to a single Alpha-Omega funded workstream, with the scope broadened to build on and apply the outcomes of both tracks.
 
-The announcement itself had a small story attached: the Foundation originally published it last week, retracted it due to a mistake, and re-announced on 15 December — hence the déjà vu for anyone who caught it the first time.
-
-## Two workstreams, one timeline
-
-The funding is structured so each contributor owns a distinct phase of the security lifecycle:
-
-- **Sovereign Tech Agency** funds a proactive workstream focused on tooling and automation. Under this stream the FreeBSD project will develop, evaluate, document, and share AI-assisted vulnerability discovery methods and developer tooling.
-- **Alpha-Omega** funds a reactive workstream focused on responding to new vulnerability reports — operational vulnerability response, triage, and remediation.
-
-The dual-funded period is temporary. After the Sovereign Tech Agency investment concludes in **March 2027**, the project returns to a single Alpha-Omega-funded workstream, with scope broadening to build upon and apply the outcomes of both streams.
-
-That sequencing is deliberate: build the tools and share the methods first, then fold those capabilities into ongoing vulnerability response.
+There's a small bit of drama attached to the announcement itself: it originally went out last week, but a mistake led the Foundation to retract it and re-announce, which Phoronix's Michael Larabel covered on 15 December 2026.
 
 ## Why it matters
 
-The motivation isn't hypothetical. Linux has been dealing with an overload of AI-driven bug and security reports this year, with kernel security fixes up **500%** for the year. That's the downstream cost of automated tooling making it far cheaper to scan large codebases for issues and report them.
+AI-generated bug and security reports are becoming a volume problem across open source. Linux has been dealing with an overload of AI-driven security reports this year — kernel security fixes were up 500% for the year. FreeBSD hasn't been immune either; the project has begun seeing more AI-driven security reports, and with this additional work in place, more are likely in the new year.
 
-FreeBSD hasn't been immune. The project has also begun seeing more AI-driven security reports, and that volume is likely to keep climbing into the new year — especially now that there is dedicated funding to handle it.
+The interesting part for most developers isn't the check size, it's the "document and share" commitment in the Sovereign Tech Agency workstream. Methods and tooling built under that grant are explicitly intended to be published, which means the techniques FreeBSD uses to find bugs in its codebase become reference material for anyone else trying to keep AI-generated noise from drowning out real reports.
 
-This is the core tension in AI-assisted security work: more eyes (and more automated eyes) means more findings, but findings have to be triaged, validated, patched, and documented. Without tooling and process, a flood of AI-generated reports becomes noise that buries real issues. The FreeBSD approach — pairing an AI-assisted discovery capability with a structured triage and remediation pipeline — is an attempt to capture the upside of automated auditing without drowning in its output.
+This also stacks on top of other recent FreeBSD Foundation funding for work on UEFI Secure Boot, improvements to Bhyve, and the ongoing FreeBSD laptop support initiative.
 
-The documentation-and-sharing commitment in the proactive workstream is worth noting too. Methods and tooling developed for FreeBSD won't stay inside FreeBSD; they're explicitly intended to be published for others working through the same problem.
+## Working with security-related history locally
 
-## Recent context
+If you keep a source checkout around and want to get a feel for how security work shows up in commit history before the tooling lands, the basics are just git:
 
-This is the latest in a run of funding wins for the FreeBSD Foundation. Recent announcements have covered work on UEFI Secure Boot, improvements to Bhyve (the FreeBSD hypervisor), and the ongoing FreeBSD laptop support initiative. Together they sketch out a Foundation increasingly positioned as the funding and coordination layer for work that individual contributors rarely get paid to do — and AI-assisted vulnerability hunting is a good example of exactly that kind of unglamorous, essential maintenance.
+```sh
+# Scan a local checkout for security-related commits over the last year
+git log --oneline --grep='security' --since='1 year ago' | head -n 30
 
-More details on the announcement are available via the FreeBSD Foundation blog.
+# Narrow to a subtree, e.g. the kernel or a virtualization stack
+git log --oneline --since='6 months ago' -- sys/ | head -n 30
+```
+
+Nothing here is FreeBSD-specific — it's the same triage motion the Alpha-Omega workstream describes at scale: pull candidates, sort them, decide what's real. Doing it by hand at FreeBSD's commit volume is exactly the problem the funding is aimed at.
+
+## Key details
+
+- More than $450,000 USD in total additional funding, combined from Alpha-Omega and the Sovereign Tech Agency.
+- Funds cover a several-month period of AI-assisted vulnerability discovery on the existing FreeBSD codebase, plus AI in developer tooling to fend off vulnerabilities in future changes.
+- Sovereign Tech Agency funding focuses on proactive tooling; Alpha-Omega focuses on reactive triage and remediation.
+- After March 2027, the effort consolidates into a single Alpha-Omega funded workstream.
+- Full details are available via the FreeBSD Foundation blog.
 
 Source: [Read the full article](https://www.phoronix.com/news/FreeBSD-450k-AI-Bug-Hunting)
 

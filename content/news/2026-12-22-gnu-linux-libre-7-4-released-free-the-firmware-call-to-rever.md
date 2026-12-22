@@ -7,54 +7,82 @@ tags: ["Go", "Community"]
 draft: true
 ---
 
-GNU Linux-libre 7.4-gnu is out, and this release carries two things worth attention: the usual round of blob-stripping for a fresh kernel branch, and an announcement that the project believes cleaning alone is no longer enough. Modern hardware increasingly refuses to function without proprietary firmware, so the project is now calling for community-driven reverse engineering instead.
+## A kernel that refuses to ship binary blobs — and a new plan to free the firmware it can't live without
+
+Every upstream Linux release spawns a parallel effort by people who won't accept binary blobs in their kernel. That downstream effort just produced GNU Linux-libre 7.4-gnu, and this time the maintainers paired the release with a call for more firmware reverse-engineering.
 
 ## What happened
 
-Following the Linux 7.4 stable kernel release, the GNU Linux-libre downstream kernel — version 7.4-gnu — has been published. The Linux-libre variants of the kernel strip out non-free-software microcode and firmware elements, remove blob-like data embedded in the C code, and disable the ability to load non-free kernel modules. The result is a kernel that contains no proprietary code and cannot execute any.
+GNU Linux-libre 7.4-gnu landed shortly after the Linux 7.4 stable kernel release. The `-gnu` flavor is a re-packaged kernel tree whose job is to strip out non-free-software microcode and firmware elements, other blob-like data embedded in C code, and the ability to load non-free kernel modules. It tracks upstream kernel versions, but with that defreezing work applied on top.
 
-Alongside the release, the project announced a **"Free The Firmware" initiative**: a Wiki hosted at FreeTheFirmware.org to coordinate work on reverse-engineering device firmware and other firmware-freeing community efforts. The project frames it as a response to the reality that "hardware simply refuses to work in freedom" — a growing share of devices, from WiFi chips to GPUs, expect binary blobs at run-time, and there is no free path to making them work unless someone rewrites the firmware.
+Alongside the release, the project acknowledged that most modern hardware depends on firmware loaded at run-time, and announced a **"Free The Firmware" initiative** — a wiki for coordinating work on reverse-engineering device firmware and related firmware-freeing efforts. It's hosted at FreeTheFirmware.org.
+
+Check what kernel your machine is actually running before assuming you're on a libre build:
+
+```shell
+# Show the running kernel and its version string
+uname -r
+
+# Compare against a distro package view (names vary by distro)
+# Upstream:  linux-image-7.4
+# Libre:     linux-libre-7.4-gnu
+```
 
 ## Why it matters
 
-The Linux-libre kernels are the reference point for anyone who cares about how much of their system is actually auditable and modifiable. Every upstream release forces new work: drivers appear with embedded blobs, existing drivers get new binary payloads, and the cleaning patches have to keep up. That maintenance burden grows with each kernel cycle.
+The stated motivation for the initiative is blunt: "hardware simply refuses to work in freedom." Stripping blobs from a kernel is straightforward for drivers that embed firmware as byte arrays in C source. It is much harder when a device's operation genuinely requires proprietary firmware that the vendor will not publish, and no one has documented its format.
 
-The Free The Firmware initiative is a notable shift in framing. Rather than continuing to remove firmware-dependent support and leave users without hardware, the project is attempting to organize the reverse-engineering effort that would let that hardware work under free software. It's an acknowledgment that the freedom problem is now mostly a firmware problem, not a kernel problem.
+That's the gap Free The Firmware is aimed at. Instead of leaving reverse-engineering as scattered, informal effort, the wiki becomes a coordination point — a place where people working on a given device's firmware can find each other and track progress.
 
-## Key details of the 7.4-gnu release
+## Key details from the 7.4-gnu release
 
-**Drivers that no longer need cleaning** — these were removed from the upstream Linux 7.4 kernel, so Linux-libre could drop its patches for them:
+**Cleaning work that could be dropped** — because the drivers themselves were removed in the upstream Linux 7.4 kernel:
 
 - Moxa Intellio tty
 - VUB300 USB to SDIO/SD/MMC host controller
 - Realtek RTL8723BS SDIO WiFi adapter
 
-**New blob handling** — blob names showed up in new Linux drivers, including:
+**New blob names in new upstream drivers** that had to be handled:
 
 - Realtek RTL8723B
 - Qualcomm Bluetooth
+- Plus blobs with executable code disguised as arrays of numbers in a new driver
 
-The release also called out blobs containing executable code disguised as arrays of numbers in a new driver — a reminder that "blob detection" isn't always a matter of finding an obviously named binary blob.
+**Updated cleaning for existing drivers:**
 
-**Updated cleaning of existing drivers:**
+AMDGPU, Adreno GPU, Iris VPU, Intel Iwlwifi, Realtek RTW89 WiFi, Intel AVS, Intel and Mediatek Bluetooth, Realtek PHYs, NXP WiFi, USB Moxa UPORT Serial, and AW88399 HD-audio side codec.
 
-- AMDGPU
-- Adreno GPU
-- Iris VPU
-- Intel iwlwifi
-- Realtek RTW89 WiFi
-- Intel AVS
-- Intel and Mediatek Bluetooth
-- Realtek PHYs
-- NXP WiFi
-- USB Moxa UPORT Serial
-- AW88399 HD-audio side codec
+The release also brings new artwork for GNU Linux-libre 7.4-gnu.
 
-The release also ships new artwork for GNU Linux-libre 7.4-gnu.
+The scope is easier to grasp as data than as prose:
 
-## Getting it
+```go
+// Drivers whose GNU Linux-libre 7.4-gnu cleaning could be
+// dropped because they were removed upstream in Linux 7.4.
+var droppedCleaning = []string{
+	"moxa: Intellio tty",
+	"vub300: USB to SDIO/SD/MMC host controller",
+	"rtl8723bs: SDIO WiFi adapter",
+}
 
-GNU Linux-libre 7.4 downloads and more details on the Free The Firmware initiative are available in the project's mailing list announcement.
+// New upstream drivers that introduced blob-like data
+// the libre tree had to neutralize.
+var newBlobDrivers = []string{
+	"Realtek RTL8723B",
+	"Qualcomm Bluetooth",
+	"unnamed new driver: executable code disguised as number arrays",
+}
+
+// Existing drivers with updated cleaning for 7.4-gnu.
+var updatedCleaning = []string{
+	"AMDGPU", "Adreno GPU", "Iris VPU", "Intel Iwlwifi",
+	"Realtek RTW89 WiFi", "Intel AVS", "Intel Bluetooth",
+	"Mediatek Bluetooth", "Realtek PHYs", "NXP WiFi",
+	"USB Moxa UPORT Serial", "AW88399 HD-audio side codec",
+}
+```
+
+Downloads for GNU Linux-libre 7.4 and further details on the Free The Firmware initiative were published in the project's mailing list announcement.
 
 Source: [Read the full article](https://www.phoronix.com/news/GNU-Linux-Libre-7.4-gnu)
 
