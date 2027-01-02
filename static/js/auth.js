@@ -72,26 +72,6 @@ const auth = {
         }
     },
 
-    async requestMagicLink(email) {
-        try {
-            const response = await fetch(`${API_BASE}/login/magic-link`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include',
-                body: JSON.stringify({ email })
-            });
-
-            if (!response.ok) {
-                const err = await response.json();
-                throw new Error(err.message || 'Failed to send link');
-            }
-
-            return { success: true, message: "Magic link sent!" };
-        } catch (error) {
-            return { error: error.message };
-        }
-    },
-
     async signup(data) {
         try {
             const response = await fetch(`${API_BASE}/new_user`, {
